@@ -1,22 +1,429 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Interactive Quiz</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <title>Proficiency Grammar Cloze Test</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 2rem auto;
+      max-width: 900px;
+      line-height: 1.6;
+      padding: 0 1rem;
+      background: #f7f7f7;
+      color: #222;
+    }
+    h1, h2, h3 {
+      font-weight: 600;
+    }
+    .rule {
+      background: #ffffff;
+      border-left: 4px solid #444;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .example {
+      margin-left: 1.25rem;
+    }
+    .question-card {
+      background: #ffffff;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .question-text {
+      margin-bottom: 0.5rem;
+    }
+    select {
+      min-width: 220px;
+      padding: 0.25rem;
+      margin-right: 0.5rem;
+    }
+    button {
+      padding: 0.35rem 0.75rem;
+      border-radius: 3px;
+      border: 1px solid #444;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover {
+      background: #eee;
+    }
+    .feedback {
+      display: inline-block;
+      margin-left: 0.75rem;
+      font-weight: 600;
+    }
+    .correct {
+      color: #0a7a28;
+    }
+    .incorrect {
+      color: #b00020;
+    }
+    .controls {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #ccc;
+    }
+    .reveal-note {
+      font-size: 0.9rem;
+      color: #555;
+      margin-top: 0.5rem;
+    }
+  </style>
 </head>
 <body>
-  <h1>HTML Basics Quiz</h1>
-  <form id="quiz-form">
-    <div>
-      <p>1. What does HTML stand for?</p>
-      <input type="radio" name="q1" value="a"> Home Tool Markup Language<br>
-      <input type="radio" name="q1" value="b"> HyperText Markup Language<br>
-      <input type="radio" name="q1" value="c"> Hyperlink Text Management Language<br>
-    </div>
-    <button type="button" onclick="submitQuiz()">Submit</button>
-  </form>
-  <div id="result"></div>
+  <h1>Cloze Test</h1>
 
-  <script src="script.js"></script>
+  <h2>Grammar focus</h2>
+
+  <div class="rule">
+    <h3>1. Inversion after negative or limiting adverbials</h3>
+    <p>
+      In formal British English, when a clause begins with a negative or limiting adverbial
+      (for example <em>never</em>, <em>rarely</em>, <em>hardly</em>, <em>scarcely</em>,
+      <em>little</em>, <em>only then</em>, <em>not until</em>), we often invert the subject and
+      auxiliary verb, in a pattern similar to questions.
+    </p>
+    <p class="example"><strong>Example:</strong> <em>Rarely have I encountered such meticulous attention to detail.</em></p>
+    <p class="example"><strong>Example:</strong> <em>Not until the meeting had finished did she realise the implications.</em></p>
+    <p>
+      This structure is typically used for emphasis and is common in written and very formal spoken English.
+    </p>
+  </div>
+
+  <div class="rule">
+    <h3>2. Mixed conditionals (time-shifted conditionals)</h3>
+    <p>
+      Mixed conditionals combine different time references in the <em>if-clause</em> and the
+      <em>result clause</em>. A frequent pattern is a past condition with a present result:
+    </p>
+    <p class="example"><strong>Example:</strong> <em>If I had taken that job in London, I would be commuting for hours every day now.</em></p>
+    <p>
+      Another pattern is a present or general condition with a past result:
+    </p>
+    <p class="example"><strong>Example:</strong> <em>If she were more decisive, she might not have lost that opportunity.</em></p>
+    <p>
+      These structures allow you to express hypothetical links across different time frames, which is typical of
+      nuanced, high-level argumentation.
+    </p>
+  </div>
+
+  <div class="rule">
+    <h3>3. Reduced relative clauses and participle clauses</h3>
+    <p>
+      In advanced written English, relative clauses are often reduced to make sentences more concise.
+      We can use present or past participles, or sometimes infinitives, instead of a full relative clause.
+    </p>
+    <p class="example"><strong>Example:</strong> <em>The documents submitted yesterday will be reviewed tomorrow.</em> (=
+      <em>The documents that were submitted yesterday…</em>)</p>
+    <p class="example"><strong>Example:</strong> <em>Anyone wishing to appeal must do so in writing.</em> (=
+      <em>Anyone who wishes to appeal…</em>)</p>
+    <p>
+      These reduced forms are common in formal reports, academic writing, and legal or administrative texts.
+    </p>
+  </div>
+
+  <h2>Cloze test (15 questions)</h2>
+  <p>
+    Choose the option that best completes each sentence in formal British English. Feedback appears as soon as you check each answer.
+  </p>
+
+  <div id="questions-container"></div>
+
+  <div class="controls">
+    <button id="reveal-all">Reveal all answers</button>
+    <p class="reveal-note">
+      The “Reveal all answers” button will show the correct option for every question.
+    </p>
+  </div>
+
+  <script>
+    // Question data: text with a single gap marker "_____"
+    const questions = [
+      {
+        id: 1,
+        text: "Hardly _____ the report than the board demanded a complete rewrite.",
+        options: [
+          "had she submitted",
+          "she had submitted",
+          "did she submit",
+          "she submitted"
+        ],
+        correct: "had she submitted"
+      },
+      {
+        id: 2,
+        text: "Only after the contract had been signed _____ the hidden clause.",
+        options: [
+          "did they notice",
+          "they had noticed",
+          "they noticed",
+          "were they noticing"
+        ],
+        correct: "did they notice"
+      },
+      {
+        id: 3,
+        text: "Little _____ how controversial his remarks would become in the press.",
+        options: [
+          "did he realise",
+          "he realised",
+          "had he realised",
+          "was he realising"
+        ],
+        correct: "did he realise"
+      },
+      {
+        id: 4,
+        text: "Scarcely _____ the announcement when the share price began to fall.",
+        options: [
+          "had they made",
+          "they had made",
+          "did they make",
+          "they made"
+        ],
+        correct: "had they made"
+      },
+      {
+        id: 5,
+        text: "At no point _____ to consult the staff most affected by the decision.",
+        options: [
+          "did the committee attempt",
+          "the committee attempted",
+          "had the committee attempted",
+          "was the committee attempting"
+        ],
+        correct: "did the committee attempt"
+      },
+      {
+        id: 6,
+        text: "If she had accepted the overseas posting, she _____ in a very different role now.",
+        options: [
+          "would be working",
+          "would have worked",
+          "might have been working",
+          "will be working"
+        ],
+        correct: "would be working"
+      },
+      {
+        id: 7,
+        text: "If he were not so dismissive of feedback, he _____ the promotion last year.",
+        options: [
+          "might have secured",
+          "would secure",
+          "will have secured",
+          "secures"
+        ],
+        correct: "might have secured"
+      },
+      {
+        id: 8,
+        text: "If they had not merged with the rival firm, they _____ facing such intense scrutiny today.",
+        options: [
+          "would not be",
+          "would not have been",
+          "might not have been",
+          "will not be"
+        ],
+        correct: "would not be"
+      },
+      {
+        id: 9,
+        text: "If you were more willing to delegate, you _____ so exhausted after every project.",
+        options: [
+          "would not feel",
+          "would not have felt",
+          "might not have felt",
+          "will not feel"
+        ],
+        correct: "would not feel"
+      },
+      {
+        id: 10,
+        text: "Had the data been verified more thoroughly, we _____ explaining these discrepancies to the regulator now.",
+        options: [
+          "would not be",
+          "would not have been",
+          "might not have been",
+          "will not be"
+        ],
+        correct: "would not be"
+      },
+      {
+        id: 11,
+        text: "Candidates shortlisted for interview will receive an email _____ the required documentation.",
+        options: [
+          "detailing",
+          "which details",
+          "that it details",
+          "to detail"
+        ],
+        correct: "detailing"
+      },
+      {
+        id: 12,
+        text: "Staff members wishing _____ a grievance should consult the HR policy in the first instance.",
+        options: [
+          "to lodge",
+          "who lodge",
+          "lodging",
+          "having lodged"
+        ],
+        correct: "to lodge"
+      },
+      {
+        id: 13,
+        text: "Documents _____ during the audit must be retained for a minimum of six years.",
+        options: [
+          "obtained",
+          "which obtaining",
+          "that obtaining",
+          "to obtain"
+        ],
+        correct: "obtained"
+      },
+      {
+        id: 14,
+        text: "Any proposal _____ significant financial risk will be subject to additional scrutiny.",
+        options: [
+          "involving",
+          "which involves",
+          "that it involves",
+          "to involve"
+        ],
+        correct: "involving"
+      },
+      {
+        id: 15,
+        text: "The committee, _____ of senior academics, will issue its findings next month.",
+        options: [
+          "composed",
+          "which is composed",
+          "that composed",
+          "to be composed"
+        ],
+        correct: "composed"
+      }
+    ];
+
+    // Fisher–Yates shuffle for options
+    function shuffleArray(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questions-container");
+      container.innerHTML = "";
+
+      questions.forEach((q, index) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const qText = document.createElement("div");
+        qText.className = "question-text";
+        qText.textContent = (index + 1) + ". " + q.text.replace("_____", "_____");
+        card.appendChild(qText);
+
+        const select = document.createElement("select");
+        select.setAttribute("data-question-id", q.id);
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "— Select an answer —";
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        select.appendChild(placeholder);
+
+        const shuffledOptions = shuffleArray(q.options);
+        shuffledOptions.forEach(opt => {
+          const optionEl = document.createElement("option");
+          optionEl.value = opt;
+          optionEl.textContent = opt;
+          select.appendChild(optionEl);
+        });
+
+        const checkBtn = document.createElement("button");
+        checkBtn.textContent = "Check";
+        checkBtn.type = "button";
+        checkBtn.setAttribute("data-question-id", q.id);
+
+        const feedback = document.createElement("span");
+        feedback.className = "feedback";
+        feedback.id = "feedback-" + q.id;
+
+        card.appendChild(select);
+        card.appendChild(checkBtn);
+        card.appendChild(feedback);
+
+        container.appendChild(card);
+      });
+    }
+
+    function handleCheck(questionId) {
+      const question = questions.find(q => q.id === questionId);
+      if (!question) return;
+
+      const select = document.querySelector('select[data-question-id="' + questionId + '"]');
+      const feedback = document.getElementById("feedback-" + questionId);
+
+      if (!select.value) {
+        feedback.textContent = "Please choose an option.";
+        feedback.className = "feedback incorrect";
+        return;
+      }
+
+      if (select.value === question.correct) {
+        feedback.textContent = "Correct.";
+        feedback.className = "feedback correct";
+      } else {
+        feedback.textContent = "Not quite. Try again.";
+        feedback.className = "feedback incorrect";
+      }
+    }
+
+    function revealAllAnswers() {
+      questions.forEach(q => {
+        const select = document.querySelector('select[data-question-id="' + q.id + '"]');
+        const feedback = document.getElementById("feedback-" + q.id);
+        if (!select) return;
+
+        // Set the correct value if present
+        const options = Array.from(select.options);
+        const correctOption = options.find(o => o.value === q.correct);
+        if (correctOption) {
+          select.value = q.correct;
+        }
+
+        feedback.textContent = "Correct answer: " + q.correct;
+        feedback.className = "feedback correct";
+      });
+    }
+
+    // Initial render
+    renderQuestions();
+
+    // Event delegation for "Check" buttons
+    document.getElementById("questions-container").addEventListener("click", function (e) {
+      if (e.target.tagName.toLowerCase() === "button" && e.target.hasAttribute("data-question-id")) {
+        const id = parseInt(e.target.getAttribute("data-question-id"), 10);
+        handleCheck(id);
+      }
+    });
+
+    // Reveal all answers
+    document.getElementById("reveal-all").addEventListener("click", function () {
+      revealAllAnswers();
+    });
+  </script>
 </body>
 </html>
